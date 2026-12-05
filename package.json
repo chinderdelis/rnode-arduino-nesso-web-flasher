@@ -6,6 +6,8 @@
   "description": "Web flasher for the Arduino Nesso N1 RNode Firmware community port",
   "scripts": {
     "sync-firmware": "node scripts/sync-firmware.mjs",
-    "serve": "python3 -m http.server 8080"
+    "serve": "python3 -m http.server 8080",
+    "build:static": "node scripts/build-static.mjs",
+    "deploy": "npm run build:static && wrangler pages deploy dist --project-name nesso-rnode-flasher --branch master --commit-dirty=true"
   }
 }

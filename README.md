@@ -8,6 +8,8 @@ This is a fork of [liamcottle/rnode-flasher](https://github.com/liamcottle/rnode
 tools are upstream work by Liam Cottle. Firmware, source and support:
 [chinderdelis/rnode-arduino-nesso-n1](https://github.com/chinderdelis/rnode-arduino-nesso-n1).
 
+Live flasher: https://nesso-rnode-flasher.pages.dev
+
 > This is an unofficial community project. It is not affiliated with,
 > sponsored by, or endorsed by Arduino, Reticulum, or the RNode authors.
 
@@ -63,8 +65,8 @@ and `SHA256`, then run:
 node scripts/sync-firmware.mjs
 ```
 
-Commit the updated `firmware/<version>/` asset. Deployment is static, so no
-build step is required.
+Commit the updated `firmware/<version>/` asset and deploy again with
+`npm run deploy`.
 
 ## Local development
 
@@ -76,14 +78,20 @@ Then open `http://localhost:8080` in Chrome or Edge.
 
 ## Deploy on Cloudflare Pages
 
-The project is a static site. Deploy the repository root, for example:
+The deployment is a static site. Build a clean tree containing only the files
+needed by the flasher, then deploy it:
 
 ```bash
-wrangler pages deploy . --project-name nesso-rnode-flasher
+npm run build:static
+wrangler pages deploy dist --project-name nesso-rnode-flasher --branch master
 ```
 
-No build command is needed. Make sure `firmware/1.86/rnode_firmware_nesso_n1.zip`
-is present in the deployed tree.
+`npm run deploy` runs both steps. The project name is `nesso-rnode-flasher`
+and the production URL is https://nesso-rnode-flasher.pages.dev.
+
+Do not deploy the repository root: it also contains `.git`, scripts and
+developer files. Make sure `firmware/1.86/rnode_firmware_nesso_n1.zip` is
+present in `dist/`.
 
 ## License
 
@@ -116,6 +124,7 @@ Nesso; firmware e supporto sono in `chinderdelis/rnode-arduino-nesso-n1`.
   `node scripts/sync-firmware.mjs`, poi rideployare.
 - Uso: aprire la pagina in Chrome/Edge, scegliere `Arduino Nesso N1`, scegliere
   il modello, lasciare vuoto il campo file e premere `Flash Now`.
-- Deploy statico su Cloudflare Pages con
-  `wrangler pages deploy . --project-name nesso-rnode-flasher`.
+- Deploy statico su Cloudflare Pages con `npm run deploy` (progetto
+  `nesso-rnode-flasher`, URL https://nesso-rnode-flasher.pages.dev). Viene
+  pubblicata solo la cartella `dist/`, non la root del repository.
 - Progetto non affiliato ad Arduino, Reticulum o agli autori di RNode.
