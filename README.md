@@ -1,86 +1,121 @@
-# RNode Flasher
+# RNode Web Flasher - Arduino Nesso N1
 
-A _work-in-progress_ web based firmware flasher for [Reticulum](https://github.com/markqvist/Reticulum) / [RNode_Firmware](https://github.com/markqvist/RNode_Firmware).
+Web flasher for the Arduino Nesso N1 (ESP32-C6 + SX1262) running the
+community RNode Firmware port.
 
-- It is written in javascript and uses the [Web Serial APIs](https://developer.mozilla.org/en-US/docs/Web/API/Web_Serial_API).
-- It supports putting relevant devices into DFU mode.
-- It supports flashing firmware from a zip file.
+This is a fork of [liamcottle/rnode-flasher](https://github.com/liamcottle/rnode-flasher)
+(MIT) reduced to a Nesso-only deployment. The flasher code and the network
+tools are upstream work by Liam Cottle. Firmware, source and support:
+[chinderdelis/rnode-arduino-nesso-n1](https://github.com/chinderdelis/rnode-arduino-nesso-n1).
 
-At this time, it does not support flashing bootloaders or softdevices for the nRF boards.
+> This is an unofficial community project. It is not affiliated with,
+> sponsored by, or endorsed by Arduino, Reticulum, or the RNode authors.
 
-## How does it work?
+## What it does
 
-I wanted something simple, for flashing RNode firmware to a nRF52 RAK4631 in a web browser.
+- Detects a connected RNode over Web Serial.
+- Updates the RNode application image on the Arduino Nesso N1 at `0x10000`.
+- Keeps the bootloader, partition table and provisioning data intact.
+- Exposes the upstream RNode tools: Detect, reboot, read display, dump/wipe
+  EEPROM, Bluetooth controls, TNC settings and display rotation.
 
-So, I spent a bit of time working through the source code of [adafruit-nrfutil](https://github.com/adafruit/Adafruit_nRF52_nrfutil) and wrote a javascript implementation of [dfu_transport_serial.py](https://github.com/adafruit/Adafruit_nRF52_nrfutil/blob/master/nordicsemi/dfu/dfu_transport_serial.py)
+The flasher writes the application partition only. The device must already run
+RNode firmware and be provisioned. First-time installation or conversion from
+another firmware requires a factory flash and the provisioning tool, which are
+documented in the firmware repository.
 
-Generally, you would use the following command to flash a firmware.zip to your device;
+## Firmware
 
+The deployment pins firmware `1.86` and serves a hash-verified copy from
+`firmware/1.86/rnode_firmware_nesso_n1.zip` (same origin). The source of truth
+is the release:
+
+- https://github.com/chinderdelis/rnode-arduino-nesso-n1/releases/tag/nesso-n1-fw-1.86
+
+The zip SHA-256 is
+`7666de1e118ed34cc9a19b351c92b773a9a0b4aef3cd647296015acc96f1fe91`.
+
+Downloading GitHub release assets directly from the browser is blocked by CORS,
+which is why the file is synced at build time and served same-origin.
+
+## Requirements
+
+- Chrome or Edge with Web Serial support (or a browser with
+  `web-serial-polyfill`).
+- An Arduino Nesso N1 already running and provisioned with RNode firmware.
+
+## Usage
+
+1. Open the deployed flasher in Chrome or Edge.
+2. Select `Arduino Nesso N1`.
+3. Select the model (`868 MHz / 915 MHz` or `433 MHz`). This is informational
+   for application updates; the EEPROM model is not changed.
+4. Leave the file input empty to use the bundled firmware, or select a
+   compatible `.zip`.
+5. Click `Flash Now` and choose the serial port.
+
+## Update the firmware
+
+Edit `scripts/sync-firmware.mjs` to change `RELEASE_TAG`, `VERSION`, `ASSET`
+and `SHA256`, then run:
+
+```bash
+node scripts/sync-firmware.mjs
 ```
-adafruit-nrfutil dfu serial --package firmware.zip -p /dev/cu.usbmodem14401 -b 115200 -t 1200
+
+Commit the updated `firmware/<version>/` asset. Deployment is static, so no
+build step is required.
+
+## Local development
+
+```bash
+python3 -m http.server 8080
 ```
 
-The [nrf52_dfu_flasher.js](js/nrf52_dfu_flasher.js) in this project implements a javascript, web based version of the above command.
+Then open `http://localhost:8080` in Chrome or Edge.
 
-There was an existing package called [pc-nrf-dfu-js](https://github.com/NordicSemiconductor/pc-nrf-dfu-js), however this repo had been archived and didn't appear to support the latest DFU protocol.
+## Deploy on Cloudflare Pages
 
-## How to use it?
+The project is a static site. Deploy the repository root, for example:
 
-- Open https://liamcottle.github.io/rnode-flasher/ in your web browser.
-- Select your device.
-- Put your device into DFU mode (for nRF52 boards)
-- Select a firmware file and click flash.
-- Once flashed, your device should reboot into the new firmware.
-- For new devices that have never been provisioned, you should click "Provision" to configure the EEPROM.
-- Every time you flash new firmware, you should also click "Set Firmware Hash".
+```bash
+wrangler pages deploy . --project-name nesso-rnode-flasher
+```
 
-> Note: At this time, firmware hashes for RNode are not automatically configured.
-
-## What is needed to set up a new RNode?
-
-> Note: This is a technical overview of how the RNode device provisioning works.
-> Most of this is taken care of by the code base, and this section just makes it easier to understand what is going on.
-
-To set up a new RNode device, you will need to do a few things;
-
-- Obtain supported hardware, such as a RAK4631
-- Obtain an RNode firmware file
-- Put your device into DFU mode
-- Flash the firmware file
-- Provision the EEPROM
-
-Once the firmware is flashed to the device, you will need to provision the EEPROM;
-
-- Set firmware hash in eeprom
-- Collect device info
-  - `product`
-  - `model`
-  - `hardware_revision`
-  - `serial_number`
-  - `made` (unix timestamp of device creation)
-- Write device info to eeprom
-- Create an MD5 checksum of the device info
-- Write 16 byte device info checksum to eeprom
-- Sign device info checksum with signing key to use as signature
-- Write 128 byte signature to eeprom
-- Write `ROM.INFO_LOCK_BYTE` to `ROM.ADDR_INFO_LOCK` in eeprom
-- Read eeprom and validate checksums and signatures to ensure all is correct
-
-## TODO
-
-- support configuring eeprom with device signatures and firmware hashes
-- support flashing existing firmware files from api
-- calculate on air bitrate based on tnc settings
-- try using [web-serial-polyfill](https://github.com/google/web-serial-polyfill) to support flashing from Android device?
+No build command is needed. Make sure `firmware/1.86/rnode_firmware_nesso_n1.zip`
+is present in the deployed tree.
 
 ## License
 
-MIT
+The flasher code is MIT, see `LICENSE`. The RNode firmware is
+GPL-3.0-or-later; see `NOTICE` and the firmware repository. `esptool-js` is
+Apache-2.0, see `js/esptool-js@0.5.7/LICENSE`.
 
-## References
+## Credits
 
-- https://github.com/adafruit/Adafruit_nRF52_nrfutil
-- https://github.com/adafruit/Adafruit_nRF52_nrfutil/blob/master/nordicsemi/dfu/dfu_transport_serial.py
-- https://github.com/markqvist/RNode_Firmware/blob/master/RNode_Firmware.ino
-- https://github.com/markqvist/RNode_Firmware/blob/master/Framing.h
-- https://github.com/markqvist/RNode_Firmware/blob/master/Utilities.h
+- [liamcottle/rnode-flasher](https://github.com/liamcottle/rnode-flasher) by
+  Liam Cottle (MIT).
+- [RNode_Firmware](https://github.com/markqvist/RNode_Firmware) by Mark Qvist
+  (GPL-3.0-or-later).
+- [esptool-js](https://github.com/espressif/esptool-js) by Espressif
+  (Apache-2.0).
+
+## Italiano
+
+Flasher web non ufficiale per l'Arduino Nesso N1 con il port community del
+firmware RNode. E' un fork di `liamcottle/rnode-flasher` limitato al solo
+Nesso; firmware e supporto sono in `chinderdelis/rnode-arduino-nesso-n1`.
+
+- Aggiorna solo l'applicazione a `0x10000` e conserva bootloader, tabella
+  partizioni e provisioning.
+- Il dispositivo deve eseguire gia' RNode ed essere provisionato. La prima
+  installazione richiede un flash factory e lo strumento di provisioning
+  descritti nel repository del firmware.
+- Firmware `1.86` bloccato e verificato con SHA-256, servito same-origin.
+- Per aggiornare il firmware modificare `scripts/sync-firmware.mjs` e lanciare
+  `node scripts/sync-firmware.mjs`, poi rideployare.
+- Uso: aprire la pagina in Chrome/Edge, scegliere `Arduino Nesso N1`, scegliere
+  il modello, lasciare vuoto il campo file e premere `Flash Now`.
+- Deploy statico su Cloudflare Pages con
+  `wrangler pages deploy . --project-name nesso-rnode-flasher`.
+- Progetto non affiliato ad Arduino, Reticulum o agli autori di RNode.

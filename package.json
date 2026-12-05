@@ -1,0 +1,11 @@
+{
+  "name": "rnode-arduino-nesso-web-flasher",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Web flasher for the Arduino Nesso N1 RNode Firmware community port",
+  "scripts": {
+    "sync-firmware": "node scripts/sync-firmware.mjs",
+    "serve": "python3 -m http.server 8080"
+  }
+}

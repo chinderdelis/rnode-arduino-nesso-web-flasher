@@ -1,0 +1,25 @@
+RNode Flasher - Arduino Nesso N1 fork
+Copyright (C) 2026 chinderdelis
+
+This repository is a fork of liamcottle/rnode-flasher:
+https://github.com/liamcottle/rnode-flasher
+Copyright (C) Liam Cottle, licensed under the MIT License.
+
+The flasher code is distributed under the MIT License (see LICENSE).
+
+The RNode firmware images served by this deployment are part of the
+Arduino Nesso N1 RNode Firmware community port:
+https://github.com/chinderdelis/rnode-arduino-nesso-n1
+
+The RNode Firmware is Copyright (C) Mark Qvist / unsigned.io and is
+distributed under the GNU General Public License v3.0 or later. The Nesso N1
+port modifications are Copyright (C) 2026 chinderdelis and are distributed
+under the same license. See the firmware repository for LICENSE, NOTICE and
+THIRD_PARTY_NOTICES.md.
+
+esptool-js is Copyright (C) Espressif Systems (Shanghai) Co. Ltd. and is
+licensed under the Apache License 2.0. See js/esptool-js@0.5.7/LICENSE.
+
+Arduino and Nesso are trademarks of their respective owners. This deployment
+is an unofficial community project and is not affiliated with, sponsored by,
+or endorsed by Arduino, Reticulum, or the RNode authors.

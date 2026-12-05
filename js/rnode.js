@@ -847,6 +847,10 @@ class ROM {
     static MODEL_FF       = 0xFF
     static MODEL_FE       = 0xFE
 
+    static PRODUCT_NESSO_N1 = 0xEC
+    static MODEL_EF         = 0xEF
+    static MODEL_F1         = 0xF1
+
     static ADDR_PRODUCT   = 0x00
     static ADDR_MODEL     = 0x01
     static ADDR_HW_REV    = 0x02
